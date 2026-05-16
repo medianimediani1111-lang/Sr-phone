@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SR Phone</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init("E_Oui1GHFIyWM5yiu");
+        })();
+    </script>
+    <style>
+        :root {
+            --bg-dark: #0d0d0d;
+            --card-dark: #1a1a1a;
+            --gold-primary: #d4af37;
+            --text-light: #ffffff;
+            --text-muted: #aaaaaa;
+            --border-color: #2a2a2a;
+            --danger-color: #ff4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding-bottom: 60px;
+        }
+
+        header {
+            background: #000000;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--gold-primary);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-badge {
+            background: #111;
+            border: 2px solid var(--gold-primary);
+            color: var(--gold-primary);
+            padding: 5px 10px;
+            font-weight: bold;
+            font-size: 18px;
+            border-radius: 6px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .logo-text span {
+            color: var(--gold-primary);
+        }
+
+        .admin-icon {
+            font-size: 14px;
+            cursor: pointer;
+            background: none;
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 10px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin: 25px 0;
+            padding-right: 10px;
+            border-right: 4px solid var(--gold-primary);
+            color: var(--gold-primary);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: var(--card-dark);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .product-details {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-title { 
+            font-size: 19px; 
+            margin-bottom: 8px; 
+            font-weight: bold;
+        }
+        
+        .product-desc { 
+            color: var(--text-muted); 
+            font-size: 13.5px; 
+            margin-bottom: 15px;
+        }
+        
+        .product-price-tag { 
+            font-size: 20px; 
+            color: var(--gold-primary); 
+            font-weight: bold; 
+            margin-bottom: 15px;
+        }
+        
+        .btn-buy-now { 
+            width: 100%; 
+            background: linear-gradient(135deg, var(--gold-primary), #b3922e); 
+            color: #000; 
+            border: none; 
+            padding: 12px; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            font-size: 15px;
+            cursor: pointer; 
+        }
+
+        /* نافذة المشتريات والطلب */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .checkout-box {
+            background: var(--card-dark);
+            border-radius: 16px;
+            padding: 25px; 
+            width: 100%; 
+            max-width: 550px;
+            max-height: 90vh; 
+            overflow-y: auto;
+            position: relative;
+            border: 2px solid var(--gold-primary);
+        }
+
+        .close-modal {
+            position: absolute; top: 15px; left: 15px; font-size: 24px; background: #2a2a2a;
+            border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; color: var(--text-light);
+        }
+
+        .checkout-title { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px; color: var(--gold-primary); }
+
+        .selected-p-info { display: flex; gap: 15px; background: #111; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid var(--border-color); }
+        .selected-p-img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid var(--gold-primary); }
+
+        .quantity-selector { display: flex; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; margin: 0 auto 25px auto; max-width: 160px; background: #000; }
+        .qty-btn { width: 50px; background: #222; border: none; font-size: 22px; cursor: pointer; color: var(--gold-primary); }
+        .qty-input { width: 60px; text-align: center; border: none; font-size: 18px; font-weight: bold; background: #000; color: #fff; }
+
+        .invoice-table { width: 100%; border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; margin-bottom: 20px; background: #111; }
+        .invoice-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 15px; color: var(--text-muted); }
+        .invoice-row.total { border-top: 2px dashed var(--border-color); padding-top: 12px; font-weight: bold; font-size: 19px; color: var(--gold-primary); }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-light); }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        
+        .input-wrapper input, .input-wrapper select { 
+            width: 100%; padding: 14px 45px 14px 14px; background: #000; 
+            border: 1px solid var(--border-color); border-radius: 8px; font-size: 15px; color: #fff;
+        }
+        .input-wrapper input:focus, .input-wrapper select:focus { border-color: var(--gold-primary); outline: none; }
+        .input-wrapper .icon { position: absolute; right: 15px; font-size: 18px; color: var(--gold-primary); }
+        .phone-prefix { position: absolute; left: 15px; direction: ltr; color: var(--text-muted); font-size: 14px; }
+
+        .btn-submit {
+            width: 100%; background: linear-gradient(135deg, var(--gold-primary), #b3922e); color: #000; padding: 16px; border: none; border-radius: 8px;
+            font-size: 18px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+
+        /* لوحة التحكم الخلفية */
+        .admin-panel { display: none; background: var(--card-dark); border: 2px solid var(--gold-primary); border-radius: 16px; padding: 25px; margin-bottom: 30px; }
+        .admin-panel input, .admin-panel textarea { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: #000; color: #fff; }
+        
+        .image-upload-box {
+            border: 2px dashed var(--gold-primary); background: #000; border-radius: 10px; padding: 15px; text-align: center; cursor: pointer; margin-bottom: 12px;
+        }
+        .image-preview-container { display: none; margin-top: 10px; text-align: center; }
+        .image-preview { max-width: 100%; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid var(--gold-primary); }
+
+        .admin-buttons { display: flex; gap: 12px; margin-bottom: 25px; }
+        .admin-panel button { flex: 1; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 15px; }
+        .btn-save { background: var(--gold-primary); color: #000; }
+        .btn-cancel { background: #2a2a2a; color: var(--text-light); }
+        .admin-products-list { margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 20px; }
+        .admin-prod-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #111; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; }
+        .btn-edit-small { background: #ff9800; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
+        .btn-del-small { background: var(--danger-color); color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; margin-right: 5px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <div class="logo-badge">SR</div>
+            <div class="logo-text">SR <span>Phone</span></div>
+        </div>
+        <div>
+            <button class="admin-icon" onclick="loginAdmin()">👤</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="adminPanel" class="admin-panel">
+            <h3 id="adminFormTitle" style="color: var(--gold-primary); margin-bottom: 15px;">إضافة منتج جديد</h3>
+            <input type="hidden" id="editIndex" value="-1">
+            <input type="text" id="newTitle" placeholder="اسم الهاتف أو الأكسسوار">
+            <textarea id="newDesc" placeholder="المواصفات ومميزات المنتج" rows="2"></textarea>
+            <input type="number" id="newPrice" placeholder="السعر بالدينار الجزائري">
+            
+            <div class="image-upload-box" onclick="document.getElementById('fileInput').click()">
+                <span style="font-size: 24px; color: var(--gold-primary);">📸</span>
+                <p id="uploadText">إضغط هنا لرفع صورة من الاستوديو</p>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+            </div>
+            
+            <input type="text" id="newImgUrl" placeholder="أو ضع رابط الصورة هنا مباشرة (اختياري)" oninput="handleUrlInput(this.value)">
+            <input type="hidden" id="newImgData">
+            
+            <div id="previewContainer" class="image-preview-container">
+                <img id="imagePreview" src="" class="image-preview">
+            </div>
+            
+            <div class="admin-buttons">
+                <button type="button" class="btn-save" onclick="saveProduct()">حفظ في المتجر ✨</button>
+                <button type="button" class="btn-cancel" onclick="closeAdmin()">إغلاق</button>
+            </div>
+            
+            <div class="admin-products-list">
+                <h4 style="color: var(--gold-primary); margin-bottom: 10px;">المنتجات الحالية:</h4>
+                <div id="adminProductsContainer"></div>
+            </div>
+        </div>
+
+        <h2 class="section-title">الأجهزة المتوفرة في صالة العرض</h2>
+        <div id="productsGrid" class="products-grid"></div>
+    </div>
+
+    <div id="checkoutModal" class="modal-overlay">
+        <div class="checkout-box">
+            <button type="button" class="close-modal" onclick="closeCheckout()">×</button>
+            <div class="checkout-title">استمارة الطلب وسلة المشتريات</div>
+
+            <div class="selected-p-info">
+                <img id="modalProductImg" src="" class="selected-p-img">
+                <div>
+                    <h4 id="modalProductTitle" style="font-size: 16px;"></h4>
+                    <span id="modalProductSinglePrice" style="color: var(--gold-primary); font-weight: bold;"></span>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 10px; font-weight: 600; color: var(--gold-primary);">الكمية المطلوبة:</div>
+            <div class="quantity-selector">
+                <button class="qty-btn" type="button" onclick="changeQty(-1)">-</button>
+                <input type="number" id="quantity" class="qty-input" value="1" readonly>
+                <button class="qty-btn" type="button" onclick="changeQty(1)">+</button>
+            </div>
+
+            <div class="invoice-table">
+                <div class="invoice-row"><span>🛒 سعر السلة:</span><span id="displayProductPrice">0 DZD</span></div>
+                <div class="invoice-row"><span>🚚 شحن الولاية:</span><span id="displayShippingPrice">اختر الولاية أولاً</span></div>
+                <div class="invoice-row total"><span>🧮 المجموع الكلي:</span><span id="displayTotal">0 DZD</span></div>
+            </div>
+
+            <form id="orderForm" onsubmit="sendOrder(event)">
+                <div class="form-group">
+                    <label>الإسم الكامل <span>*</span></label>
+                    <div class="input-wrapper"><span class="icon">👤</span><input type="text" id="fullname" placeholder="Nom complet" required></div>
+                </div>
+                <div class="form-group">
+                    <label>الهاتف <span>*</span></label>
+                    <div class="input-wrapper"><span class="icon">📞</span><input type="tel" id="phone" placeholder="Numéro" required style="padding-left: 70px;"><span class="phone-prefix">DZ +213</span></div>
+                </div>
+                <div class="form-group">
+                    <label>المدينة (البلدية والعنوان) <span>*</span></label>
+                    <div class="input-wrapper"><span class="icon">🏢</span><input type="text" id="city" placeholder="Adresse" required></div>
+                </div>
+                <div class="form-group">
+                    <label>الولاية <span>*</span></label>
+                    <div class="input-wrapper"><span class="icon">📌</span><select id="wilaya" onchange="updateTotal()" required><option value="">اختر الولاية</option></select></div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-submit">🛍️ تأكيد الشراء الآن</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // أسعار الشحن لـ 58 ولاية كاملة ومحدثة
+        const shippingRates = {
+            1: {name: "01 - أدرار", price: 1000}, 2: {name: "02 - الشلف", price: 600}, 3: {name: "03 - الأغواط", price: 700},
+            4: {name: "04 - أم البواقي", price: 600}, 5: {name: "05 - باتنة", price: 600}, 6: {name: "06 - بجاية", price: 600},
+            7: {name: "07 - بسكرة", price: 700}, 8: {name: "08 - بشار", price: 900}, 9: {name: "09 - البليدة", price: 400},
+            10: {name: "10 - البويرة", price: 500}, 11: {name: "11 - تمنراست", price: 1200}, 12: {name: "12 - تبسة", price: 600},
+            13: {name: "13 - تلمسان", price: 600}, 14: {name: "14 - تيارت", price: 600}, 15: {name: "15 - تيزي وزو", price: 500},
+            16: {name: "16 - الجزائر العاصمة", price: 350}, 17: {name: "17 - الجلفة", price: 650}, 18: {name: "18 - جيجل", price: 600},
+            19: {name: "19 - سطيف", price: 500}, 20: {name: "20 - سعيدة", price: 600}, 21: {name: "21 - سكيكدة", price: 600},
+            22: {name: "22 - سيدي بلعباس", price: 600}, 23: {name: "23 - عنابة", price: 600}, 24: {name: "24 - قالمة", price: 600},
+            25: {name: "25 - قسنطينة", price: 500}, 26: {name: "26 - المدية", price: 500}, 27: {name: "27 - مستغانم", price: 600},
+            28: {name: "28 - المسيلة", price: 600}, 29: {name: "29 - معسكر", price: 600}, 30: {name: "30 - ورقلة", price: 800},
+            31: {name: "31 - وهران", price: 500}, 32: {name: "32 - البيض", price: 750}, 33: {name: "33 - إليزي", price: 1200},
+            34: {name: "34 - برج بوعريريج", price: 500}, 35: {name: "35 - بومرداس", price: 450}, 36: {name: "36 - الطارف", price: 650},
+            37: {name: "37 - تندوف", price: 1200}, 38: {name: "38 - تيسمسيلت", price: 600}, 39: {name: "39 - الوادي", price: 700},
+            40: {name: "40 - خنشلة", price: 600}, 41: {name: "41 - سوق أهراس", price: 650}, 42: {name: "42 - تيبازة", price: 450},
+            43: {name: "43 - ميلة", price: 550}, 44: {name: "44 - عين الدفلى", price: 500}, 45: {name: "45 - النعامة", price: 800},
+            46: {name: "46 - عين تموشنت", price: 600}, 47: {name: "47 - غرداية", price: 750}, 48: {name: "48 - غليزان", price: 600},
+            49: {name: "49 - تيميمون", price: 1000}, 50: {name: "50 - برج باجي مختار", price: 1400}, 51: {name: "51 - أولاد جلال", price: 700},
+            52: {name: "52 - بني عباس", price: 950}, 53: {name: "53 - عين صالح", price: 1100}, 54: {name: "54 - عين قزام", price: 1400},
+            55: {name: "55 - تقرت", price: 800}, 56: {name: "56 - جانت", price: 1300}, 57: {name: "57 - المغير", price: 750}, 58: {name: "58 - المنيعة", price: 800}
+        };
+
+        let products = [];
+        let currentSelectedProduct = null;
+
+        window.onload = function() {
+            let stored = localStorage.getItem('hadi_products');
+            if (stored) { 
+                products = JSON.parse(stored); 
+            } else {
+                products = [
+                    { title: "iPhone 15 Pro Max Titanium", desc: "معالج A17 Pro الفائق وجسم تيتانيوم متين وخفيف.", price: 245000, img: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600" },
+                    { title: "Samsung Galaxy S24 Ultra", desc: "هاتف الذكاء الاصطناعي الأقوى بكاميرا 200 ميجابكسل.", price: 215000, img: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600" }
+                ];
+                localStorage.setItem('hadi_products', JSON.stringify(products));
+            }
+
+            const select = document.getElementById('wilaya');
+            select.innerHTML = '<option value="">اختر الولاية</option>';
+            for (let id in shippingRates) {
+                let opt = document.createElement('option');
+                opt.value = id;
+                opt.innerText = shippingRates[id].name;
+                select.appendChild(opt);
+            }
+            renderProducts();
+        };
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const adminContainer = document.getElementById('adminProductsContainer');
+            grid.innerHTML = ''; 
+            adminContainer.innerHTML = '';
+
+            products.forEach((prod, index) => {
+                let card = document.createElement('div');
+                card.className = 'product-card';
+                
+                let imgEl = document.createElement('img');
+                imgEl.src = prod.img;
+                imgEl.className = 'product-img';
+                card.appendChild(imgEl);
+
+                let details = document.createElement('div');
+                details.className = 'product-details';
+                
+                details.innerHTML = `
+                    <div>
+                        <h3 class="product-title">${prod.title}</h3>
+                        <p class="product-desc">${prod.desc}</p>
+                    </div>
+                    <div>
+                        <div class="product-price-tag">${prod.price.toLocaleString()} DZD</div>
+                    </div>
+                `;
+
+                let btn = document.createElement('button');
+                btn.className = 'btn-buy-now';
+                btn.innerText = 'اطلب الآن 🛍️';
+                btn.onclick = function() {
+                    openCheckout(index);
+                };
+                
+                details.appendChild(btn);
+                card.appendChild(details);
+                grid.appendChild(card);
+
+                let adminItem = document.createElement('div');
+                adminItem.className = 'admin-prod-item';
+                adminItem.innerHTML = `<span>${prod.title}</span>`;
+                
+                let actionDiv = document.createElement('div');
+                
+                let btnEdit = document.createElement('button');
+                btnEdit.className = 'btn-edit-small';
+                btnEdit.innerText = 'تعديل';
+                btnEdit.onclick = function() { editProductSetup(index); };
+                
+                let btnDel = document.createElement('button');
+                btnDel.className = 'btn-del-small';
+                btnDel.innerText = 'حذف';
+                btnDel.onclick = function() { deleteProduct(index); };
+                
+                actionDiv.appendChild(btnEdit);
+                actionDiv.appendChild(btnDel);
+                adminItem.appendChild(actionDiv);
+                adminContainer.appendChild(adminItem);
+            });
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('uploadText').innerText = "جاري معالجة الصورة... ⏳";
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const max_width = 400;
+                        const scale = max_width / img.width;
+                        canvas.width = max_width;
+                        canvas.height = img.height * scale;
+                        
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.6);
+                        
+                        document.getElementById('newImgData').value = compressedDataUrl;
+                        document.getElementById('imagePreview').src = compressedDataUrl;
+                        document.getElementById('previewContainer').style.display = 'block';
+                        document.getElementById('uploadText').innerText = "✅ تم رفع وضغط الصورة بنجاح!";
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleUrlInput(val) {
+            if(val.trim() !== "") {
+                document.getElementById('imagePreview').src = val;
+                document.getElementById('previewContainer').style.display = 'block';
+                document.getElementById('newImgData').value = val;
+            }
+        }
+
+        function loginAdmin() {
+            let user = prompt("اسم المستخدم:");
+            let pass = prompt("كلمة المرور:");
+            if (user === "123" && pass === "123") { 
+                document.getElementById('adminPanel').style.display = 'block'; 
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                alert("بيانات خاطئة!");
+            }
+        }
+
+        function closeAdmin() { 
+            document.getElementById('adminPanel').style.display = 'none'; 
+            resetAdminForm(); 
+        }
+        
+        function resetAdminForm() { 
+            document.getElementById('adminFormTitle').innerText = "إضافة منتج جديد";
+            document.getElementById('editIndex').value = "-1"; 
+            document.getElementById('newTitle').value = ''; 
+            document.getElementById('newDesc').value = ''; 
+            document.getElementById('newPrice').value = ''; 
+            document.getElementById('newImgData').value = ''; 
+            document.getElementById('newImgUrl').value = ''; 
+            document.getElementById('fileInput').value = ''; 
+            document.getElementById('uploadText').innerText = "إضغط هنا لرفع صورة من الاستوديو";
+            document.getElementById('previewContainer').style.display = 'none';
+        }
+        
+        function editProductSetup(index) {
+            let prod = products[index];
+            document.getElementById('adminFormTitle').innerText = "تعديل المنتج";
+            document.getElementById('editIndex').value = index;
+            document.getElementById('newTitle').value = prod.title;
+            document.getElementById('newDesc').value = prod.desc;
+            document.getElementById('newPrice').value = prod.price;
+            document.getElementById('newImgData').value = prod.img;
+            
+            if(prod.img) {
+                document.getElementById('imagePreview').src = prod.img;
+                document.getElementById('previewContainer').style.display = 'block';
+            }
+            document.getElementById('adminPanel').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteProduct(index) {
+            if(confirm("حذف هذا المنتج نهائياً؟")) { 
+                products.splice(index, 1); 
+                localStorage.setItem('hadi_products', JSON.stringify(products)); 
+                renderProducts(); 
+            }
+        }
+
+        function saveProduct() {
+            let title = document.getElementById('newTitle').value;
+            let desc = document.getElementById('newDesc').value;
+            let price = parseFloat(document.getElementById('newPrice').value);
+            let img = document.getElementById('newImgData').value || "https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=500";
+            let editIndex = parseInt(document.getElementById('editIndex').value);
+
+            if(!title || isNaN(price)) return alert("الرجاء ملء اسم المنتج والسعر!");
+            
+            if(editIndex === -1) { 
+                products.push({title, desc, price, img}); 
+            } else { 
+                products[editIndex] = {title, desc, price, img}; 
+            }
+
+            try {
+                localStorage.setItem('hadi_products', JSON.stringify(products));
+                resetAdminForm();
+                renderProducts();
+                alert("✨ تم الحفظ وتحديث الواجهة بنجاح تام!");
+            } catch(e) {
+                alert("⚠️ حجم الصورة كبير، يرجى استعمال رابط أو صورة أخرى خفيفة.");
+            }
+        }
+
+        function openCheckout(index) {
+            currentSelectedProduct = products[index];
+            document.getElementById('quantity').value = 1;
+            document.getElementById('modalProductTitle').innerText = currentSelectedProduct.title;
+            document.getElementById('modalProductSinglePrice').innerText = currentSelectedProduct.price.toLocaleString() + " DZD";
+            document.getElementById('modalProductImg').src = currentSelectedProduct.img;
+            updateTotal();
+            document.getElementById('checkoutModal').style.display = 'flex';
+        }
+
+        function closeCheckout() { 
+            document.getElementById('checkoutModal').style.display = 'none'; 
+        }
+        
+        function changeQty(amount) { 
+            let q = document.getElementById('quantity'); 
+            let val = parseInt(q.value) + amount; 
+            if(val >= 1) { 
+                q.value = val; 
+                updateTotal(); 
+            } 
+        }
+
+        function updateTotal() {
+            if(!currentSelectedProduct) return;
+            let qty = parseInt(document.getElementById('quantity').value);
+            let w = document.getElementById('wilaya').value;
+            let ship = w ? shippingRates[w].price : 0;
+            document.getElementById('displayShippingPrice').innerText = w ? ship.toLocaleString() + " DZD" : "اختر الولاية أولاً";
+            let pTotal = currentSelectedProduct.price * qty;
+            document.getElementById('displayProductPrice').innerText = pTotal.toLocaleString() + " DZD";
+            document.getElementById('displayTotal').innerText = (pTotal + ship).toLocaleString() + " DZD";
+        }
+
+        function sendOrder(event) {
+            event.preventDefault();
+            let submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "جاري ارسال الطلب... ⏳";
+
+            let qty = document.getElementById('quantity').value;
+            let name = document.getElementById('fullname').value;
+            let phone = document.getElementById('phone').value;
+            let city = document.getElementById('city').value;
+            let wIndex = document.getElementById('wilaya').value;
+            let wName = shippingRates[wIndex].name;
+            let total = document.getElementById('displayTotal').innerText;
+
+            let templateParams = {
+                product_title: currentSelectedProduct.title,
+                product_price: currentSelectedProduct.price.toLocaleString() + " DZD",
+                quantity: qty,
+                customer_name: name,
+                customer_phone: "+213 " + phone,
+                customer_wilaya: wName,
+                customer_city: city,
+                total_invoice: total
+            };
+
+            emailjs.send('service_w6qhx9t', 'template_hz3d30d', templateParams)
+                .then(function(response) {
+                    alert("تم طلب بنجاح");
+                    closeCheckout();
+                    document.getElementById('orderForm').reset();
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "🛍️ تأكيد الشراء الآن";
+                }, function(error) {
+                    alert("❌ خطأ من الخادم: " + JSON.stringify(error));
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "🛍️ تأكيد الشراء الآن";
+                });
+        }
+    </script>
+</body>
+</html>
